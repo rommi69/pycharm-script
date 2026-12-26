@@ -273,17 +273,17 @@ def file_agent_page():
         return [(catalog[idx], float(scores[idx])) for idx in ranked[:top_n] if scores[idx] > 0.08]
 
         def render_match(item, score):
-        conf = min(int(score * 100) + 38, 99)
-        with st.container(border=True):
-            st.caption(f"**{item.get('category', 'RESOURCE')}** • `{conf}% MATCH`")
-            st.markdown(f"#### {item['title']}")
-            st.write(item['description'])
-            st.link_button(
-                f"↗ Redirect to {item['title']}",
-                item["url"],
-                type="primary",
-                use_container_width=True
-            )
+            conf = min(int(score * 100) + 38, 99)
+            with st.container(border=True):
+                st.caption(f"**{item.get('category', 'RESOURCE')}** • `{conf}% MATCH`")
+                st.markdown(f"#### {item['title']}")
+                st.write(item['description'])
+                st.link_button(
+                    f"↗ Redirect to {item['title']}",
+                    item["url"],
+                    type="primary",
+                    use_container_width=True
+                )
 
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"], avatar="✦" if msg["role"] == "assistant" else "◉"):
