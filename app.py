@@ -195,7 +195,8 @@ def file_agent_page():
             st.caption(f"{cat} • {conf}% MATCH")
             st.subheader(item["title"])
             st.write(item["description"])
-            st.link_button(f"↗ Redirect to {item['title']}", item["url"], type="primary", width="stretch")st.link_button(f"↗ Redirect to {item['title']}", item["url"], type="primary", width="stretch")
+                        st.link_button(f"↗ Redirect to {item['title']}", item["url"], type="primary", width="stretch")
+
     for msg in st.session_state.messages:
             with st.chat_message(msg["role"], avatar="✦" if msg["role"] == "assistant" else "◉"):
                 st.markdown(msg["content"])
