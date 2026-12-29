@@ -20,14 +20,9 @@ st.markdown("""
     html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
     #MainMenu, footer, header { visibility: hidden; }
 
-    /* Custom Glowing Harry Potter Wand Cursor */
-    html, body, .stApp, div, section {
-        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='36' height='36' viewBox='0 0 36 36'><defs><filter id='g'><feGaussianBlur stdDeviation='2' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs><line x1='8' y1='28' x2='25' y2='11' stroke='%235c3a21' stroke-width='3.2' stroke-linecap='round'/><line x1='22' y1='14' x2='27' y2='9' stroke='%23fde047' stroke-width='3.5' stroke-linecap='round' filter='url(%23g)'/><circle cx='28' cy='8' r='3' fill='%23ffffff' filter='url(%23g)'/><path d='M28 2 L29 6 L33 7 L29 8 L28 12 L27 8 L23 7 L27 6 Z' fill='%23fef08a'/></svg>") 28 8, auto !important;
-    }
-
-    /* Wand Sparkle State on Interactive Links & Buttons */
-    a, button, [role="button"], [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"] {
-        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='38' height='38' viewBox='0 0 38 38'><defs><filter id='g2'><feGaussianBlur stdDeviation='2.5' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs><line x1='8' y1='30' x2='26' y2='12' stroke='%2378350f' stroke-width='3.5' stroke-linecap='round'/><circle cx='28' cy='10' r='4.5' fill='%2338bdf8' filter='url(%23g2)'/><path d='M28 1 L30 8 L37 10 L30 12 L28 19 L26 12 L19 10 L26 8 Z' fill='%23ffffff'/></svg>") 28 10, pointer !important;
+    /* Hide default system mouse arrow so the animated wand takes over */
+    *, *::before, *::after {
+        cursor: none !important;
     }
 
     .stApp {
@@ -45,8 +40,8 @@ st.markdown("""
         50% { transform: translateY(-8px); }
     }
     @keyframes floatHover {
-        0%, 100% { transform: translateY(-6px) scale(1.03); }
-        50% { transform: translateY(-12px) scale(1.04); }
+        0%, 100% { transform: translateY(-7px) scale(1.03); }
+        50% { transform: translateY(-13px) scale(1.04); }
     }
     @keyframes textGlow {
         0%, 100% { filter: drop-shadow(0 0 12px rgba(129, 140, 248, 0.35)); }
@@ -54,9 +49,9 @@ st.markdown("""
     }
     @keyframes squishBounce {
         0% { transform: scale(1, 1); }
-        35% { transform: scale(1.06, 0.94); }
-        65% { transform: scale(0.97, 1.03); }
-        100% { transform: scale(1.02, 0.99); }
+        35% { transform: scale(1.05, 0.95); }
+        65% { transform: scale(0.98, 1.02); }
+        100% { transform: scale(1.01, 0.99); }
     }
 
     .landing-hero { text-align: center; padding: 1.5rem 1rem 1.8rem 1rem; }
@@ -68,16 +63,23 @@ st.markdown("""
         animation: floatSlow 4.5s ease-in-out infinite, textGlow 3.5s ease-in-out infinite;
     }
     .landing-desc {
-        color: #94a3b8; font-size: 1.12rem; max-width: 640px; margin: 0 auto 2rem auto; line-height: 1.6;
+        color: #cbd5e1; font-size: 1.12rem; max-width: 640px; margin: 0 auto 2rem auto; line-height: 1.6;
     }
 
+    /* Glass Cards with Crisp White Text */
     [data-testid="stVerticalBlockBorderWrapper"] {
-        background: linear-gradient(160deg, rgba(17, 23, 38, 0.85), rgba(9, 12, 20, 0.92));
+        background: linear-gradient(160deg, rgba(17, 23, 38, 0.92), rgba(9, 12, 20, 0.96)) !important;
         backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border: 1px solid rgba(129, 140, 248, 0.25) !important;
         border-radius: 20px !important; padding: 0.6rem;
-        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
         transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] h3 {
+        color: #ffffff !important;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] p {
+        color: #cbd5e1 !important;
     }
     [data-testid="stVerticalBlockBorderWrapper"]:hover {
         border-color: #818cf8 !important;
@@ -98,7 +100,6 @@ st.markdown("""
         font-weight: 600 !important;
         transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
-
     div.stButton > button:hover, div.stLinkButton > a:hover {
         transform: translateY(-7px) scale(1.03) !important;
         box-shadow: 0 14px 30px rgba(99, 102, 241, 0.55), 0 0 22px rgba(52, 211, 153, 0.45) !important;
@@ -106,29 +107,104 @@ st.markdown("""
         animation: floatHover 1.6s ease-in-out infinite !important;
     }
 
-    /* Stylish Top-Left 3-Dots Menu Trigger */
+    /* Dark Glass Top-Left 3-Dots Menu Trigger */
     div[data-testid="stPopover"] > button {
-        background: rgba(15, 20, 32, 0.85) !important;
-        border: 1px solid rgba(129, 140, 248, 0.45) !important;
+        background: rgba(15, 20, 32, 0.9) !important;
+        border: 1px solid rgba(129, 140, 248, 0.5) !important;
         border-radius: 999px !important;
-        padding: 0.35rem 0.95rem !important;
-        font-size: 1.25rem !important;
+        padding: 0.35rem 1rem !important;
+        font-size: 1.2rem !important;
         letter-spacing: 3px !important;
-        color: #a5b4fc !important;
-        box-shadow: 0 0 18px rgba(99, 102, 241, 0.3) !important;
+        color: #c7d2fe !important;
+        box-shadow: 0 0 18px rgba(99, 102, 241, 0.35) !important;
     }
     div[data-testid="stPopover"] > button:hover {
         color: #ffffff !important;
-        box-shadow: 0 0 28px rgba(52, 211, 153, 0.7) !important;
+        box-shadow: 0 0 28px rgba(52, 211, 153, 0.75) !important;
     }
 </style>
 """, unsafe_allow_html=True)
 
 components.html("""
 <script>
-const parentDoc = window.parent.document;
-let audioCtx = null;
+const pDoc = window.parent.document;
 
+// 1. Inject Keyframes & Animated Wand Element into Parent Page
+if (!pDoc.getElementById('magic-wand-cursor')) {
+    const styleEl = pDoc.createElement('style');
+    styleEl.innerHTML = `
+        @keyframes wandTipPulse {
+            0%, 100% { filter: drop-shadow(0 0 6px #fde047) drop-shadow(0 0 14px #f59e0b); }
+            50% { filter: drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 24px #38bdf8); }
+        }
+        @keyframes sparkFade {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+            100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.1) rotate(180deg); }
+        }
+        #magic-wand-cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 48px; height: 48px;
+            pointer-events: none;
+            z-index: 999999;
+            transform-origin: 40px 8px;
+            transition: transform 0.08s ease-out;
+            animation: wandTipPulse 1.8s infinite ease-in-out;
+        }
+        .wand-spark {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999998;
+            font-size: 12px;
+            animation: sparkFade 0.65s forwards ease-out;
+        }
+    `;
+    pDoc.head.appendChild(styleEl);
+
+    const wand = pDoc.createElement('div');
+    wand.id = 'magic-wand-cursor';
+    wand.innerHTML = `
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://w3.org">
+            <line x1="8" y1="40" x2="36" y2="12" stroke="#5c3a21" stroke-width="4.2" stroke-linecap="round"/>
+            <line x1="8" y1="40" x2="15" y2="33" stroke="#3b2313" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="32" y1="16" x2="39" y2="9" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="40" cy="8" r="3.5" fill="#ffffff"/>
+            <path d="M40 1 L41.5 6.5 L47 8 L41.5 9.5 L40 15 L38.5 9.5 L33 8 L38.5 6.5 Z" fill="#fef08a"/>
+        </svg>
+    `;
+    pDoc.body.appendChild(wand);
+
+    let lastX = 0, lastSpark = 0;
+    pDoc.addEventListener('mousemove', (e) => {
+        const tilt = Math.max(-22, Math.min(22, (e.clientX - lastX) * 1.4));
+        lastX = e.clientX;
+        wand.style.left = (e.clientX - 40) + 'px';
+        wand.style.top = (e.clientY - 8) + 'px';
+        wand.style.transform = `rotate(${tilt}deg)`;
+
+        const now = Date.now();
+        if (now - lastSpark > 45) {
+            lastSpark = now;
+            const spark = pDoc.createElement('div');
+            spark.className = 'wand-spark';
+            spark.textContent = Math.random() > 0.4 ? '✦' : '•';
+            spark.style.color = Math.random() > 0.5 ? '#fde047' : '#38bdf8';
+            spark.style.left = e.clientX + 'px';
+            spark.style.top = e.clientY + 'px';
+            spark.style.setProperty('--dx', (Math.random() * 36 - 18) + 'px');
+            spark.style.setProperty('--dy', (Math.random() * 36 + 8) + 'px');
+            pDoc.body.appendChild(spark);
+            setTimeout(() => spark.remove(), 650);
+        }
+    });
+
+    pDoc.addEventListener('mousedown', () => {
+        wand.style.transform = 'rotate(-28deg) scale(1.15)';
+    });
+}
+
+// 2. Synthesized Squish Sound on Hover
+let audioCtx = null;
 function playSquish() {
     try {
         if (!audioCtx) audioCtx = new (window.parent.AudioContext || window.parent.webkitAudioContext)();
@@ -151,7 +227,7 @@ function playSquish() {
 }
 
 setInterval(() => {
-    parentDoc.querySelectorAll('[data-testid="stVerticalBlockBorderWrapper"], .landing-title, button, a').forEach(el => {
+    pDoc.querySelectorAll('[data-testid="stVerticalBlockBorderWrapper"], .landing-title, button, a').forEach(el => {
         if (!el.dataset.squishBound) {
             el.dataset.squishBound = 'true';
             el.addEventListener('mouseenter', playSquish);
@@ -160,6 +236,7 @@ setInterval(() => {
 }, 800);
 </script>
 """, height=0, width=0)
+
 
 # ---------------------------------------------------------
 # 2. SHARED DATA & TOP-LEFT 3-DOT MENU BAR
