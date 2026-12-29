@@ -208,20 +208,20 @@ def file_agent_page():
                             with st.chat_message("user", avatar="◉"):
                                 st.markdown(prompt)
                             with st.chat_message("assistant", avatar="✦"):
-                            with st.status("Scanning semantic index...", expanded=False) as status:
-                                time.sleep(0.3)
-                                matches = find_best_files(prompt, st.session_state.file_catalog)
-                                status.update(label="Route resolved" if matches else "No match found", state="complete")
-                                if matches:
-                                    reply = "Here is the exact resource matching your query:"
-                                    st.markdown(reply)
-                                    for item, sc in matches:
-                                        render_match(item, sc)
-                                        st.session_state.messages.append({"role": "assistant", "content": reply, "matches": matches})
-                                else:
-                                    reply = "I couldn't find a match for that yet. Try different keywords or check the Knowledge Vault."
-                                    st.markdown(reply)
-                                    st.session_state.messages.append({"role": "assistant", "content": reply})
+            with st.status("Scanning semantic index...", expanded=False) as status:
+                time.sleep(0.3)
+                matches = find_best_files(prompt, st.session_state.file_catalog)
+                status.update(label="Route resolved" if matches else "No match found", state="complete")
+            if matches:
+                reply = "Here is the exact resource matching your query:"
+                st.markdown(reply)
+                for item, sc in matches:
+                    render_match(item, sc)
+                st.session_state.messages.append({"role": "assistant", "content": reply, "matches": matches})
+            else:
+                reply = "I couldn't find a match for that yet. Try different keywords or check the Knowledge Vault."
+                st.markdown(reply)
+                st.session_state.messages.append({"role": "assistant", "content": reply})
     def scraper_page():
         if st.button("← Home"):
             st.switch_page(home_page_obj)
