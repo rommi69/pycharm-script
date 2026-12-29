@@ -1,17 +1,18 @@
 import time
 import streamlit as st
+import streamlit.components.v1 as components
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 st.set_page_config(
-    page_title="NEXUS // Next-Gen AI Platform",
+    page_title="Next-Gen AI Platform",
     page_icon="✦",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
 # ---------------------------------------------------------
-# 1. GLOBAL NEXT-GEN AI STYLING (Cyber-Obsidian & Glassmorphism)
+# 1. FLOATING ANIMATIONS, NEON GLOW & SQUISH AUDIO ENGINE
 # ---------------------------------------------------------
 st.markdown("""
 <style>
@@ -23,11 +24,10 @@ st.markdown("""
 
     #MainMenu, footer, header {visibility: hidden;}
 
-    /* Futuristic Grid + Radial Glow Background */
     .stApp {
         background-color: #05070c;
         background-image:
-            radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.22) 0%, rgba(16, 185, 129, 0.06) 35%, transparent 70%),
+            radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.25) 0%, rgba(16, 185, 129, 0.08) 35%, transparent 70%),
             linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
             linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
         background-size: 100% 100%, 42px 42px, 42px 42px;
@@ -39,36 +39,30 @@ st.markdown("""
         max-width: 1080px;
     }
 
-    /* Top Pill Badge */
-    .ai-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 16px;
-        border-radius: 999px;
-        background: rgba(99, 102, 241, 0.14);
-        border: 1px solid rgba(129, 140, 248, 0.4);
-        color: #c7d2fe;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.75rem;
-        letter-spacing: 0.08em;
-        margin-bottom: 1.2rem;
-    }
-    .dot-live {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #10b981;
-        box-shadow: 0 0 10px #10b981;
+    @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-8px); }
     }
 
-    /* Landing Page Hero */
+    @keyframes textGlow {
+        0%, 100% { filter: drop-shadow(0 0 12px rgba(129, 140, 248, 0.35)); }
+        50% { filter: drop-shadow(0 0 26px rgba(52, 211, 153, 0.65)); }
+    }
+
+    @keyframes squishBounce {
+        0% { transform: scale(1, 1); }
+        35% { transform: scale(1.06, 0.94); }
+        65% { transform: scale(0.97, 1.03); }
+        100% { transform: scale(1.02, 0.99); }
+    }
+
     .landing-hero {
         text-align: center;
-        padding: 2.5rem 1rem 2rem 1rem;
+        padding: 2.2rem 1rem 1.8rem 1rem;
     }
+
     .landing-title {
-        font-size: 3.4rem;
+        font-size: 3.5rem;
         font-weight: 800;
         letter-spacing: -0.04em;
         line-height: 1.1;
@@ -76,79 +70,119 @@ st.markdown("""
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         margin-bottom: 1rem;
+        animation: floatSlow 4.5s ease-in-out infinite, textGlow 3.5s ease-in-out infinite;
+        transition: transform 0.25s ease;
     }
+
+    .landing-title:hover {
+        animation: squishBounce 0.45s ease forwards;
+        filter: drop-shadow(0 0 32px rgba(129, 140, 248, 0.9));
+    }
+
     .landing-desc {
         color: #94a3b8;
         font-size: 1.12rem;
         max-width: 640px;
         margin: 0 auto 2rem auto;
         line-height: 1.6;
+        transition: color 0.3s ease, text-shadow 0.3s ease;
     }
 
-    /* Next-Gen Bento Feature Cards */
-    .bento-card {
+    .landing-desc:hover {
+        color: #e2e8f0;
+        text-shadow: 0 0 16px rgba(165, 180, 252, 0.5);
+    }
+
+    /* Style Streamlit's bordered containers as glowing glass cards */
+    [data-testid="stVerticalBlockBorderWrapper"] {
         background: linear-gradient(160deg, rgba(17, 23, 38, 0.85), rgba(9, 12, 20, 0.92));
         backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 20px;
-        padding: 1.6rem;
-        min-height: 215px;
-        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 20px !important;
+        padding: 0.6rem;
         box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
-        margin-bottom: 0.75rem;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
-    .bento-card:hover {
-        border-color: rgba(99, 102, 241, 0.6);
-        box-shadow: 0 0 35px rgba(99, 102, 241, 0.2);
-        transform: translateY(-3px);
+
+    [data-testid="stVerticalBlockBorderWrapper"]:hover {
+        border-color: #818cf8 !important;
+        box-shadow: 0 0 38px rgba(99, 102, 241, 0.45), inset 0 0 18px rgba(52, 211, 153, 0.12);
+        animation: squishBounce 0.45s ease forwards;
     }
-    .bento-icon {
-        font-size: 2rem;
-        margin-bottom: 0.8rem;
+
+    /* Floating & Glowing Emoji Icons */
+    .float-icon {
+        font-size: 2.3rem;
         display: inline-block;
-        padding: 10px 14px;
+        padding: 8px 14px;
         border-radius: 14px;
-        background: rgba(99, 102, 241, 0.14);
-        border: 1px solid rgba(99, 102, 241, 0.3);
-    }
-    .bento-title {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: #f8fafc;
-        margin-bottom: 0.4rem;
-    }
-    .bento-text {
-        font-size: 0.9rem;
-        color: #94a3b8;
-        line-height: 1.5;
+        background: rgba(99, 102, 241, 0.16);
+        border: 1px solid rgba(129, 140, 248, 0.4);
+        box-shadow: 0 0 18px rgba(99, 102, 241, 0.35);
+        animation: floatSlow 3.2s ease-in-out infinite;
+        margin-bottom: 0.5rem;
     }
 
-    /* Match Card inside Agent Page */
-    .neural-card {
-        background: linear-gradient(145deg, rgba(22, 29, 47, 0.9), rgba(13, 17, 28, 0.95));
-        border: 1px solid rgba(99, 102, 241, 0.45);
-        border-radius: 14px;
-        padding: 1.1rem 1.25rem;
-        margin: 0.7rem 0 0.5rem 0;
-    }
-    .cat-tag {
-        color: #34d399;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(16, 185, 129, 0.3);
-        padding: 2px 9px;
-        border-radius: 6px;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.72rem;
-    }
-
-    /* Action Buttons */
     div.stButton > button {
         border-radius: 12px;
         font-weight: 600;
-        transition: all 0.2s ease;
+        transition: all 0.25s ease;
+    }
+
+    div.stButton > button:hover {
+        box-shadow: 0 0 24px rgba(99, 102, 241, 0.65);
+        animation: squishBounce 0.4s ease forwards;
     }
 </style>
 """, unsafe_allow_html=True)
+
+# Synthesized Web Audio "Squish" Sound on Hover
+components.html("""
+<script>
+const parentDoc = window.parent.document;
+let audioCtx = null;
+
+function playSquish() {
+    try {
+        if (!audioCtx) {
+            audioCtx = new (window.parent.AudioContext || window.parent.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(580, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(310, now + 0.16);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+    } catch (e) {}
+}
+
+function attachSquishListeners() {
+    const targets = parentDoc.querySelectorAll('[data-testid="stVerticalBlockBorderWrapper"], .landing-title, button');
+    targets.forEach(el => {
+        if (!el.dataset.squishBound) {
+            el.dataset.squishBound = 'true';
+            el.addEventListener('mouseenter', playSquish);
+        }
+    });
+}
+
+setInterval(attachSquishListeners, 800);
+</script>
+""", height=0, width=0)
 
 # ---------------------------------------------------------
 # 2. SHARED DATA & FILE INDEX
@@ -208,7 +242,6 @@ if "messages" not in st.session_state:
 def home_page():
     st.markdown("""
     <div class="landing-hero">
-        <div class="ai-badge"><span class="dot-live"></span> NEXUS OS v3.0 • AUTONOMOUS WORKSPACE</div>
         <div class="landing-title">Next-Gen AI Tools.<br>Built for Instant Execution.</div>
         <div class="landing-desc">
             Select an intelligent module below to launch dedicated AI agents, semantic file routers, and automated Python workflows.
@@ -219,50 +252,37 @@ def home_page():
     col1, col2, col3 = st.columns(3, gap="medium")
 
     with col1:
-        st.markdown("""
-        <div class="bento-card">
-            <div class="bento-icon">🤖</div>
-            <div class="bento-title">AI File & Link Agent</div>
-            <div class="bento-text">Conversational semantic agent that understands natural questions and redirects you straight to exact files or platforms.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        if st.button("Launch File Agent →", type="primary", use_container_width=True):
-            st.switch_page(agent_page_obj)
+        with st.container(border=True):
+            st.markdown('<div class="float-icon">🤖</div>', unsafe_allow_html=True)
+            st.markdown("### AI File & Link Agent")
+            st.write("Conversational semantic agent that understands natural questions and redirects you straight to exact files or platforms.")
+            if st.button("Launch File Agent →", type="primary", use_container_width=True):
+                st.switch_page(agent_page_obj)
 
     with col2:
-        st.markdown("""
-        <div class="bento-card">
-            <div class="bento-icon">🕸️</div>
-            <div class="bento-title">Web Data Extractor</div>
-            <div class="bento-text">Automated Python scraper module to extract structured links, headings, and datasets from any live URL.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        if st.button("Open Scraper Lab →", use_container_width=True):
-            st.switch_page(scraper_page_obj)
+        with st.container(border=True):
+            st.markdown('<div class="float-icon">🕸️</div>', unsafe_allow_html=True)
+            st.markdown("### Web Data Extractor")
+            st.write("Automated Python scraper module to extract structured links, headings, and datasets from any live URL.")
+            if st.button("Open Scraper Lab →", use_container_width=True):
+                st.switch_page(scraper_page_obj)
 
     with col3:
-        st.markdown("""
-        <div class="bento-card">
-            <div class="bento-icon">📚</div>
-            <div class="bento-title">Knowledge Vault</div>
-            <div class="bento-text">Browse the complete directory of indexed PDFs, study blueprints, and verified endpoints in one place.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        if st.button("Explore Vault →", use_container_width=True):
-            st.switch_page(vault_page_obj)
-
-# ---------------------------------------------------------
-# 4. PAGE 2: AI FILE FINDER & REDIRECT AGENT
-# ---------------------------------------------------------
-def file_agent_page():
-    top_col1, top_col2 = st.columns([1, 5])
-    with top_col1:
-        if st.button("← Home", use_container_width=True):
-            st.switch_page(home_page_obj)
-    with top_col2:
-        st.markdown("### 🤖 AI File Finder & Redirect Agent")
-
-    st.caption("Ask in plain English — the agent matches your intent and generates a direct redirect route.")
+        with st.container(border=True):
+            st.markdown('<div class="float-icon">📚</div>', unsafe_allow_html=True)
+            st.markdown("### Knowledge Vault")
+            st.write("Browse the complete directory of indexed PDFs, study blueprints, and verified endpoints in one place.")
+            if st.button("Explore Vault →", use_container_width=True):
+                st.switch_page(vault_page_obj)
+    def file_agent_page():
+        top_col1, top_col2 = st.columns([1, 5])
+        with top_col1:
+            if st.button("← Home", use_container_width=True):
+                st.switch_page(home_page_obj)
+        with top_col2:
+            st.markdown("### 🤖 AI File Finder & Redirect Agent")
+    
+        st.caption("Ask in plain English — the agent matches your intent and generates a direct redirect route.")
 
     def find_best_files(query, catalog, top_n=2):
         corpus = [f"{i['title']} {i['description']} {i['tags']}" for i in catalog]
@@ -272,18 +292,18 @@ def file_agent_page():
         ranked = scores.argsort()[::-1]
         return [(catalog[idx], float(scores[idx])) for idx in ranked[:top_n] if scores[idx] > 0.08]
 
-        def render_match(item, score):
-            conf = min(int(score * 100) + 38, 99)
-            with st.container(border=True):
-                st.caption(f"**{item.get('category', 'RESOURCE')}** • `{conf}% MATCH`")
-                st.markdown(f"#### {item['title']}")
-                st.write(item['description'])
-                st.link_button(
-                    f"↗ Redirect to {item['title']}",
-                    item["url"],
-                    type="primary",
-                    use_container_width=True
-                )
+    def render_match(item, score):
+        conf = min(int(score * 100) + 38, 99)
+        with st.container(border=True):
+            st.caption(f"**{item.get('category', 'RESOURCE')}** • `{conf}% MATCH`")
+            st.markdown(f"#### {item['title']}")
+            st.write(item['description'])
+            st.link_button(
+                f"↗ Redirect to {item['title']}",
+                item["url"],
+                type="primary",
+                use_container_width=True
+            )
 
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"], avatar="✦" if msg["role"] == "assistant" else "◉"):
