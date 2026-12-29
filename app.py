@@ -1,6 +1,10 @@
 import time
+from urllib.parse import urljoin
+import pandas as pd
+import requests
 import streamlit as st
 import streamlit.components.v1 as components
+from bs4 import BeautifulSoup
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -11,26 +15,19 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# ---------------------------------------------------------
-# 1. HARRY POTTER WAND CURSOR, MAGNETIC BUTTONS & GLOW CSS
-# ---------------------------------------------------------
 st.markdown("""
 <style>
     @import url('https://googleapis.com');
     html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
     #MainMenu, footer, header { visibility: hidden; }
-
-    /* Hide default system mouse arrow so the animated wand takes over */
-    *, *::before, *::after {
-        cursor: none !important;
-    }
+    *, *::before, *::after { cursor: none !important; }
 
     .stApp {
-        background-color: #05070c;
+        background-color: #0b0509;
         background-image:
-            radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.25) 0%, rgba(16, 185, 129, 0.08) 35%, transparent 70%),
-            linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.30) 0%, rgba(236, 72, 153, 0.14) 38%, transparent 72%),
+            linear-gradient(rgba(244, 63, 94, 0.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(236, 72, 153, 0.045) 1px, transparent 1px);
         background-size: 100% 100%, 42px 42px, 42px 42px;
     }
     .block-container { padding-top: 1.5rem; padding-bottom: 5rem; max-width: 1080px; }
@@ -39,123 +36,109 @@ st.markdown("""
         0%, 100% { transform: translateY(0px); }
         50% { transform: translateY(-8px); }
     }
-    @keyframes floatHover {
-        0%, 100% { transform: translateY(-7px) scale(1.03); }
-        50% { transform: translateY(-13px) scale(1.04); }
+    @keyframes cardFloatHover {
+        0%, 100% { transform: translateY(-8px) scale(1.02); }
+        50% { transform: translateY(-14px) scale(1.03); }
     }
     @keyframes textGlow {
-        0%, 100% { filter: drop-shadow(0 0 12px rgba(129, 140, 248, 0.35)); }
-        50% { filter: drop-shadow(0 0 26px rgba(52, 211, 153, 0.65)); }
+        0%, 100% { filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.45)); }
+        50% { filter: drop-shadow(0 0 28px rgba(236, 72, 153, 0.8)); }
     }
     @keyframes squishBounce {
         0% { transform: scale(1, 1); }
-        35% { transform: scale(1.05, 0.95); }
+        35% { transform: scale(1.04, 0.95); }
         65% { transform: scale(0.98, 1.02); }
-        100% { transform: scale(1.01, 0.99); }
+        100% { transform: translateY(-8px) scale(1.02); }
     }
 
-    .landing-hero { text-align: center; padding: 1.5rem 1rem 1.8rem 1rem; }
+    .landing-hero { text-align: center; padding: 1.4rem 1rem 2rem 1rem; }
     .landing-title {
         font-size: 3.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1;
-        background: linear-gradient(135deg, #ffffff 15%, #a5b4fc 55%, #34d399 100%);
+        background: linear-gradient(135deg, #ffffff 15%, #fda4af 52%, #f472b6 100%);
         -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         margin-bottom: 1rem;
         animation: floatSlow 4.5s ease-in-out infinite, textGlow 3.5s ease-in-out infinite;
     }
     .landing-desc {
-        color: #cbd5e1; font-size: 1.12rem; max-width: 640px; margin: 0 auto 2rem auto; line-height: 1.6;
+        color: #fbcfe8; font-size: 1.12rem; max-width: 640px; margin: 0 auto 1.5rem auto; line-height: 1.6;
     }
 
-    /* Glass Cards with Crisp White Text */
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        background: linear-gradient(160deg, rgba(17, 23, 38, 0.92), rgba(9, 12, 20, 0.96)) !important;
-        backdrop-filter: blur(16px);
-        border: 1px solid rgba(129, 140, 248, 0.25) !important;
-        border-radius: 20px !important; padding: 0.6rem;
-        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
-        transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-    [data-testid="stVerticalBlockBorderWrapper"] h3 {
-        color: #ffffff !important;
-    }
-    [data-testid="stVerticalBlockBorderWrapper"] p {
-        color: #cbd5e1 !important;
-    }
-    [data-testid="stVerticalBlockBorderWrapper"]:hover {
-        border-color: #818cf8 !important;
-        box-shadow: 0 0 38px rgba(99, 102, 241, 0.45), inset 0 0 18px rgba(52, 211, 153, 0.12);
-        animation: squishBounce 0.45s ease forwards;
-    }
-
-    .float-icon {
-        font-size: 2.3rem; display: inline-block; padding: 8px 14px; border-radius: 14px;
-        background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.4);
-        box-shadow: 0 0 18px rgba(99, 102, 241, 0.35);
-        animation: floatSlow 3.2s ease-in-out infinite; margin-bottom: 0.5rem;
-    }
-
-    /* Floating Levitation Effect on ALL Buttons & Link Buttons */
-    div.stButton > button, div.stLinkButton > a {
-        border-radius: 14px !important;
-        font-weight: 600 !important;
+    /* Full Clickable Neon Cards on Homepage */
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) div.stButton > button {
+        min-height: 260px !important; padding: 1.8rem 1.5rem !important; border-radius: 22px !important;
+        background: linear-gradient(160deg, rgba(32, 13, 25, 0.94), rgba(14, 6, 12, 0.98)) !important;
+        border: 1px solid rgba(244, 63, 94, 0.38) !important;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), 0 0 22px rgba(244, 63, 94, 0.14) !important;
+        display: flex !important; flex-direction: column !important; align-items: flex-start !important;
+        justify-content: space-between !important; text-align: left !important;
+        white-space: pre-wrap !important; line-height: 1.55 !important; color: #f5d0fe !important;
         transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
-    div.stButton > button:hover, div.stLinkButton > a:hover {
-        transform: translateY(-7px) scale(1.03) !important;
-        box-shadow: 0 14px 30px rgba(99, 102, 241, 0.55), 0 0 22px rgba(52, 211, 153, 0.45) !important;
-        border-color: #34d399 !important;
-        animation: floatHover 1.6s ease-in-out infinite !important;
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) div.stButton > button p {
+        font-size: 0.95rem !important; color: #f5d0fe !important; margin-bottom: 0.6rem !important;
+    }
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) div.stButton > button p:first-child {
+        font-size: 2.4rem !important; margin-bottom: 0.8rem !important;
+        filter: drop-shadow(0 0 12px rgba(244, 63, 94, 0.7));
+    }
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) div.stButton > button strong {
+        font-size: 1.3rem !important; font-weight: 700 !important; color: #ffffff !important;
+    }
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) div.stButton > button em {
+        color: #fb7185 !important; font-style: normal !important; font-weight: 600 !important;
+    }
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(3)) div.stButton > button:hover {
+        border-color: #fb7185 !important;
+        box-shadow: 0 18px 42px rgba(244, 63, 94, 0.6), 0 0 28px rgba(236, 72, 153, 0.45) !important;
+        animation: squishBounce 0.45s ease forwards, cardFloatHover 2s ease-in-out 0.45s infinite !important;
     }
 
-    /* Dark Glass Top-Left 3-Dots Menu Trigger */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: linear-gradient(160deg, rgba(28, 12, 22, 0.92), rgba(13, 6, 11, 0.96)) !important;
+        border: 1px solid rgba(244, 63, 94, 0.32) !important; border-radius: 18px !important;
+    }
+    div.stLinkButton > a {
+        border-radius: 14px !important; font-weight: 600 !important;
+        border: 1px solid rgba(244, 63, 94, 0.5) !important; transition: all 0.3s ease !important;
+    }
+    div.stLinkButton > a:hover {
+        transform: translateY(-6px) scale(1.02) !important;
+        box-shadow: 0 12px 28px rgba(244, 63, 94, 0.65) !important;
+    }
     div[data-testid="stPopover"] > button {
-        background: rgba(15, 20, 32, 0.9) !important;
-        border: 1px solid rgba(129, 140, 248, 0.5) !important;
-        border-radius: 999px !important;
-        padding: 0.35rem 1rem !important;
-        font-size: 1.2rem !important;
-        letter-spacing: 3px !important;
-        color: #c7d2fe !important;
-        box-shadow: 0 0 18px rgba(99, 102, 241, 0.35) !important;
+        background: rgba(24, 10, 19, 0.92) !important;
+        border: 1px solid rgba(244, 63, 94, 0.6) !important; border-radius: 999px !important;
+        padding: 0.35rem 1rem !important; font-size: 1.2rem !important; letter-spacing: 3px !important;
+        color: #fda4af !important; box-shadow: 0 0 20px rgba(244, 63, 94, 0.4) !important;
     }
     div[data-testid="stPopover"] > button:hover {
-        color: #ffffff !important;
-        box-shadow: 0 0 28px rgba(52, 211, 153, 0.75) !important;
+        color: #ffffff !important; box-shadow: 0 0 30px rgba(236, 72, 153, 0.85) !important;
     }
 </style>
 """, unsafe_allow_html=True)
-
 components.html("""
 <script>
 const pDoc = window.parent.document;
 
-// 1. Inject Keyframes & Animated Wand Element into Parent Page
 if (!pDoc.getElementById('magic-wand-cursor')) {
     const styleEl = pDoc.createElement('style');
     styleEl.innerHTML = `
         @keyframes wandTipPulse {
-            0%, 100% { filter: drop-shadow(0 0 6px #fde047) drop-shadow(0 0 14px #f59e0b); }
-            50% { filter: drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 24px #38bdf8); }
+            0%, 100% { filter: drop-shadow(0 0 6px #fb7185) drop-shadow(0 0 14px #f43f5e); }
+            50% { filter: drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 24px #f472b6); }
         }
         @keyframes sparkFade {
             0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
             100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.1) rotate(180deg); }
         }
         #magic-wand-cursor {
-            position: fixed;
-            top: 0; left: 0;
-            width: 48px; height: 48px;
-            pointer-events: none;
-            z-index: 999999;
-            transform-origin: 40px 8px;
+            position: fixed; top: 0; left: 0; width: 48px; height: 48px;
+            pointer-events: none; z-index: 999999; transform-origin: 40px 8px;
             transition: transform 0.08s ease-out;
             animation: wandTipPulse 1.8s infinite ease-in-out;
         }
         .wand-spark {
-            position: fixed;
-            pointer-events: none;
-            z-index: 999998;
-            font-size: 12px;
+            position: fixed; pointer-events: none; z-index: 999998; font-size: 12px;
             animation: sparkFade 0.65s forwards ease-out;
         }
     `;
@@ -167,9 +150,9 @@ if (!pDoc.getElementById('magic-wand-cursor')) {
         <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://w3.org">
             <line x1="8" y1="40" x2="36" y2="12" stroke="#5c3a21" stroke-width="4.2" stroke-linecap="round"/>
             <line x1="8" y1="40" x2="15" y2="33" stroke="#3b2313" stroke-width="5.5" stroke-linecap="round"/>
-            <line x1="32" y1="16" x2="39" y2="9" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="32" y1="16" x2="39" y2="9" stroke="#fb7185" stroke-width="4.5" stroke-linecap="round"/>
             <circle cx="40" cy="8" r="3.5" fill="#ffffff"/>
-            <path d="M40 1 L41.5 6.5 L47 8 L41.5 9.5 L40 15 L38.5 9.5 L33 8 L38.5 6.5 Z" fill="#fef08a"/>
+            <path d="M40 1 L41.5 6.5 L47 8 L41.5 9.5 L40 15 L38.5 9.5 L33 8 L38.5 6.5 Z" fill="#fda4af"/>
         </svg>
     `;
     pDoc.body.appendChild(wand);
@@ -188,7 +171,7 @@ if (!pDoc.getElementById('magic-wand-cursor')) {
             const spark = pDoc.createElement('div');
             spark.className = 'wand-spark';
             spark.textContent = Math.random() > 0.4 ? '✦' : '•';
-            spark.style.color = Math.random() > 0.5 ? '#fde047' : '#38bdf8';
+            spark.style.color = Math.random() > 0.5 ? '#fb7185' : '#f472b6';
             spark.style.left = e.clientX + 'px';
             spark.style.top = e.clientY + 'px';
             spark.style.setProperty('--dx', (Math.random() * 36 - 18) + 'px');
@@ -203,7 +186,6 @@ if (!pDoc.getElementById('magic-wand-cursor')) {
     });
 }
 
-// 2. Synthesized Squish Sound on Hover
 let audioCtx = null;
 function playSquish() {
     try {
@@ -227,7 +209,7 @@ function playSquish() {
 }
 
 setInterval(() => {
-    pDoc.querySelectorAll('[data-testid="stVerticalBlockBorderWrapper"], .landing-title, button, a').forEach(el => {
+    pDoc.querySelectorAll('.landing-title, button, a').forEach(el => {
         if (!el.dataset.squishBound) {
             el.dataset.squishBound = 'true';
             el.addEventListener('mouseenter', playSquish);
@@ -237,10 +219,6 @@ setInterval(() => {
 </script>
 """, height=0, width=0)
 
-
-# ---------------------------------------------------------
-# 2. SHARED DATA & TOP-LEFT 3-DOT MENU BAR
-# ---------------------------------------------------------
 DEFAULT_FILES = [
     {"title": "YouTube", "category": "PLATFORM", "description": "Global video streaming network for tutorials, lectures, and media.", "tags": "youtube video watch stream tutorials channel media", "url": "https://youtube.com"},
     {"title": "Python Web Scraping & Automation Blueprint", "category": "PDF • 2.4 MB", "description": "Architecture for BeautifulSoup, Requests, Playwright, and CSV pipelines.", "tags": "python automation scraping code script beautifulsoup playwright", "url": "https://python.org"},
@@ -273,35 +251,35 @@ def home_page():
     st.markdown("""
     <div class="landing-hero">
         <div class="landing-title">Next-Gen AI Tools.<br>Built for Instant Execution.</div>
-        <div class="landing-desc">Wave your wand over a module below to launch dedicated AI agents, semantic file routers, and automated Python workflows.</div>
+        <div class="landing-desc">Click any glowing card below to launch dedicated AI agents, live web extractors, and indexed resource vaults.</div>
     </div>
     """, unsafe_allow_html=True)
 
     col1, col2, col3 = st.columns(3, gap="medium")
 
     with col1:
-        with st.container(border=True):
-            st.markdown('<div class="float-icon">🤖</div>', unsafe_allow_html=True)
-            st.markdown("### AI File & Link Agent")
-            st.write("Conversational semantic agent that understands natural questions and redirects you straight to exact files or platforms.")
-            if st.button("Launch File Agent →", type="primary", width="stretch"):
-                st.switch_page(agent_page_obj)
+        if st.button(
+            "🤖\n\n**AI File & Link Agent**\n\nConversational semantic agent that understands natural questions and redirects you straight to exact files or platforms.\n\n*Launch File Agent →*",
+            key="card_agent",
+            width="stretch"
+        ):
+            st.switch_page(agent_page_obj)
 
     with col2:
-        with st.container(border=True):
-            st.markdown('<div class="float-icon">🕸️</div>', unsafe_allow_html=True)
-            st.markdown("### Web Data Extractor")
-            st.write("Automated Python scraper module to extract structured links, headings, and datasets from any live URL.")
-            if st.button("Open Scraper Lab →", width="stretch"):
-                st.switch_page(scraper_page_obj)
+        if st.button(
+            "🕸️\n\n**Web Data Extractor**\n\nAutomated Python scraper module to extract structured links, headings, and datasets from any live URL.\n\n*Open Scraper Lab →*",
+            key="card_scraper",
+            width="stretch"
+        ):
+            st.switch_page(scraper_page_obj)
 
     with col3:
-        with st.container(border=True):
-            st.markdown('<div class="float-icon">📚</div>', unsafe_allow_html=True)
-            st.markdown("### Knowledge Vault")
-            st.write("Browse the complete directory of indexed PDFs, study blueprints, and verified endpoints in one place.")
-            if st.button("Explore Vault →", width="stretch"):
-                st.switch_page(vault_page_obj)
+        if st.button(
+            "📚\n\n**Knowledge Vault**\n\nBrowse, search, and manage the complete directory of indexed PDFs, study blueprints, and verified endpoints.\n\n*Explore Vault →*",
+            key="card_vault",
+            width="stretch"
+        ):
+            st.switch_page(vault_page_obj)
 
 
 def file_agent_page():
@@ -354,29 +332,80 @@ def file_agent_page():
                 reply = "I couldn't find a match for that yet. Try different keywords or check the Knowledge Vault."
                 st.markdown(reply)
                 st.session_state.messages.append({"role": "assistant", "content": reply})
-
-
 def scraper_page():
     render_top_menu()
     st.markdown("### 🕸️ Automated Web Data Extractor")
-    st.info("Ready to connect your Python BeautifulSoup / Playwright automation script here.")
+    st.caption("Paste any live webpage URL to automatically extract all links and headings into downloadable CSV files.")
+
+    url = st.text_input("Target Website URL:", placeholder="https://example.com")
+    if st.button("⚡ Run Automated Scraper", type="primary"):
+        if not url.startswith(("http://", "https://")):
+            st.error("Please enter a valid URL starting with http:// or https://")
+        else:
+            with st.spinner("Extracting links & headings..."):
+                try:
+                    resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
+                    resp.raise_for_status()
+                    soup = BeautifulSoup(resp.text, "html.parser")
+
+                    links = [
+                        {"Anchor Text": a.get_text(strip=True) or "[No Text]", "URL": urljoin(url, a["href"])}
+                        for a in soup.find_all("a", href=True)
+                    ]
+                    df_links = pd.DataFrame(links).drop_duplicates()
+
+                    headings = [
+                        {"Tag": h.name.upper(), "Text": h.get_text(strip=True)}
+                        for h in soup.find_all(["h1", "h2", "h3"])
+                        if h.get_text(strip=True)
+                    ]
+                    df_headings = pd.DataFrame(headings)
+
+                    st.success(f"Extracted {len(df_links)} unique links and {len(df_headings)} headings!")
+                    tab1, tab2 = st.tabs(["Extracted Links", "Extracted Headings"])
+                    with tab1:
+                        st.dataframe(df_links, width="stretch")
+                        st.download_button("⬇ Download Links CSV", df_links.to_csv(index=False).encode("utf-8"), "links.csv", "text/csv")
+                    with tab2:
+                        st.dataframe(df_headings, width="stretch")
+                        st.download_button("⬇ Download Headings CSV", df_headings.to_csv(index=False).encode("utf-8"), "headings.csv", "text/csv")
+                except Exception as e:
+                    st.error(f"Scraping failed: {e}")
 
 
 def vault_page():
     render_top_menu()
     st.markdown("### 📚 Indexed Knowledge Vault")
+    st.caption("Search through all indexed files and resources or add new ones to your active session.")
+
+    search_filter = st.text_input("🔍 Filter vault resources:", placeholder="Type keyword (e.g. Python, YouTube, DLD)...")
+
+    with st.expander("➕ Add New Resource to Vault"):
+        with st.form("vault_add_form", clear_on_submit=True):
+            c1, c2 = st.columns(2)
+            with c1:
+                t = st.text_input("Title")
+                cat = st.text_input("Category Badge", value="RESOURCE")
+            with c2:
+                u = st.text_input("Direct URL", placeholder="https://...")
+                k = st.text_input("Keywords")
+            d = st.text_input("Short Description")
+            if st.form_submit_button("Save to Vault", type="primary"):
+                if t and u:
+                    st.session_state.file_catalog.append({"title": t, "category": cat, "description": d, "tags": k, "url": u})
+                    st.rerun()
+
     for item in st.session_state.file_catalog:
-        cat = item.get("category", "LINK")
-        with st.container(border=True):
-            st.caption(cat)
-            st.subheader(item["title"])
-            st.write(item["description"])
-            st.link_button(f"↗ Open {item['title']}", item["url"], width="stretch")
+        combined = f"{item['title']} {item['description']} {item['tags']}".lower()
+        if not search_filter or search_filter.lower() in combined:
+            cat = item.get("category", "LINK")
+            with st.container(border=True):
+                st.caption(cat)
+                st.subheader(item["title"])
+                st.write(item["description"])
+                st.link_button(f"↗ Open {item['title']}", item["url"], width="stretch")
 
 
-# ---------------------------------------------------------
-# 4. MULTI-PAGE ROUTER
-# ---------------------------------------------------------
 home_page_obj = st.Page(home_page, title="Home", icon="⚡", default=True)
 agent_page_obj = st.Page(file_agent_page, title="AI File Agent", icon="🤖")
 scraper_page_obj = st.Page(scraper_page, title="Web Scraper", icon="🕸️")
@@ -384,3 +413,4 @@ vault_page_obj = st.Page(vault_page, title="Knowledge Vault", icon="📚")
 
 pg = st.navigation([home_page_obj, agent_page_obj, scraper_page_obj, vault_page_obj], position="hidden")
 pg.run()
+
