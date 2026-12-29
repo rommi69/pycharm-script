@@ -195,33 +195,32 @@ def file_agent_page():
             st.caption(f"{cat} • {conf}% MATCH")
             st.subheader(item["title"])
             st.write(item["description"])
-            st.link_button(f"↗ Redirect to {item['title']}", item["url"], type="primary", use_container_width=True)
-            use_container_width=True)
-            for msg in st.session_state.messages:
-                with st.chat_message(msg["role"], avatar="✦" if msg["role"] == "assistant" else "◉"):
-                    st.markdown(msg["content"])
-                    if "matches" in msg:
-                        for item, sc in msg["matches"]:
-                            render_match(item, sc)
-                            if prompt := st.chat_input("Ask me to find a file or redirect to a site (e.g., 'Open YouTube')..."):
-                                st.session_state.messages.append({"role": "user", "content": prompt})
-                                with st.chat_message("user", avatar="◉"):
-                                    st.markdown(prompt)
-                                with st.chat_message("assistant", avatar="✦"):
-                                with st.status("Scanning semantic index...", expanded=False) as status:
-                                    time.sleep(0.3)
-                                    matches = find_best_files(prompt, st.session_state.file_catalog)
-                                    status.update(label="Route resolved" if matches else "No match found", state="complete")
-                                    if matches:
-                                        reply = "Here is the exact resource matching your query:"
-                                        st.markdown(reply)
-                                        for item, sc in matches:
-                                            render_match(item, sc)
-                                            st.session_state.messages.append({"role": "assistant", "content": reply, "matches": matches})
-                                    else:
-                                        reply = "I couldn't find a match for that yet. Try different keywords or check the Knowledge Vault."
-                                        st.markdown(reply)
-                                        st.session_state.messages.append({"role": "assistant", "content": reply})
+            st.link_button(f"↗ Redirect to {item['title']}", item["url"], type="primary", width="stretch")st.link_button(f"↗ Redirect to {item['title']}", item["url"], type="primary", width="stretch")
+    for msg in st.session_state.messages:
+            with st.chat_message(msg["role"], avatar="✦" if msg["role"] == "assistant" else "◉"):
+                st.markdown(msg["content"])
+                if "matches" in msg:
+                    for item, sc in msg["matches"]:
+                        render_match(item, sc)
+                        if prompt := st.chat_input("Ask me to find a file or redirect to a site (e.g., 'Open YouTube')..."):
+                            st.session_state.messages.append({"role": "user", "content": prompt})
+                            with st.chat_message("user", avatar="◉"):
+                                st.markdown(prompt)
+                            with st.chat_message("assistant", avatar="✦"):
+                            with st.status("Scanning semantic index...", expanded=False) as status:
+                                time.sleep(0.3)
+                                matches = find_best_files(prompt, st.session_state.file_catalog)
+                                status.update(label="Route resolved" if matches else "No match found", state="complete")
+                                if matches:
+                                    reply = "Here is the exact resource matching your query:"
+                                    st.markdown(reply)
+                                    for item, sc in matches:
+                                        render_match(item, sc)
+                                        st.session_state.messages.append({"role": "assistant", "content": reply, "matches": matches})
+                                else:
+                                    reply = "I couldn't find a match for that yet. Try different keywords or check the Knowledge Vault."
+                                    st.markdown(reply)
+                                    st.session_state.messages.append({"role": "assistant", "content": reply})
     def scraper_page():
         if st.button("← Home"):
             st.switch_page(home_page_obj)
