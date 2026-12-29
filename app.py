@@ -4,7 +4,12 @@ import streamlit.components.v1 as components
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-st.set_page_config(page_title="Next-Gen AI Platform", page_icon="✦", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(
+    page_title="Next-Gen AI Platform",
+    page_icon="✦",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
 
 # ---------------------------------------------------------
 # 1. FLOATING ANIMATIONS, NEON GLOW & SQUISH AUDIO ENGINE
@@ -91,6 +96,7 @@ components.html("""
 <script>
 const parentDoc = window.parent.document;
 let audioCtx = null;
+
 function playSquish() {
     try {
         if (!audioCtx) audioCtx = new (window.parent.AudioContext || window.parent.webkitAudioContext)();
@@ -105,10 +111,13 @@ function playSquish() {
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
     } catch (e) {}
 }
+
 setInterval(() => {
     parentDoc.querySelectorAll('[data-testid="stVerticalBlockBorderWrapper"], .landing-title, button').forEach(el => {
         if (!el.dataset.squishBound) {
@@ -124,18 +133,53 @@ setInterval(() => {
 # 2. SHARED DATA & FILE INDEX
 # ---------------------------------------------------------
 DEFAULT_FILES = [
-    {"title": "YouTube", "category": "PLATFORM", "description": "Global video streaming network for tutorials, lectures, and media.", "tags": "youtube video watch stream tutorials channel media", "url": "https://youtube.com"},
-    {"title": "Python Web Scraping & Automation Blueprint", "category": "PDF • 2.4 MB", "description": "Architecture for BeautifulSoup, Requests, Playwright, and CSV pipelines.", "tags": "python automation scraping code script beautifulsoup playwright", "url": "https://python.org"},
-    {"title": "University AI Integration Interview Framework", "category": "DOC • 12 Qs", "description": "Structured research questions for students, faculty, and administrators.", "tags": "university ai interview questions students professors education pdf", "url": "https://example.com"},
-    {"title": "IELTS Speaking Band 8+ Playbook", "category": "PLAYBOOK", "description": "High-scoring lexical resources, cue-card structures, and fluency drills.", "tags": "ielts speaking english playbook templates vocabulary exam", "url": "https://example.com"},
-    {"title": "Digital Logic Design (DLD) Core Notes", "category": "NOTES • PDF", "description": "Boolean minimization, Karnaugh maps, multiplexers, and Verilog HDL.", "tags": "dld digital logic design kmap boolean verilog circuits exam", "url": "https://example.com"}
+    {
+        "title": "YouTube",
+        "category": "PLATFORM",
+        "description": "Global video streaming network for tutorials, lectures, and media.",
+        "tags": "youtube video watch stream tutorials channel media",
+        "url": "https://youtube.com"
+    },
+    {
+        "title": "Python Web Scraping & Automation Blueprint",
+        "category": "PDF • 2.4 MB",
+        "description": "Architecture for BeautifulSoup, Requests, Playwright, and CSV pipelines.",
+        "tags": "python automation scraping code script beautifulsoup playwright",
+        "url": "https://python.org"
+    },
+    {
+        "title": "University AI Integration Interview Framework",
+        "category": "DOC • 12 Qs",
+        "description": "Structured research questions for students, faculty, and administrators.",
+        "tags": "university ai interview questions students professors education pdf",
+        "url": "https://example.com"
+    },
+    {
+        "title": "IELTS Speaking Band 8+ Playbook",
+        "category": "PLAYBOOK",
+        "description": "High-scoring lexical resources, cue-card structures, and fluency drills.",
+        "tags": "ielts speaking english playbook templates vocabulary exam",
+        "url": "https://example.com"
+    },
+    {
+        "title": "Digital Logic Design (DLD) Core Notes",
+        "category": "NOTES • PDF",
+        "description": "Boolean minimization, Karnaugh maps, multiplexers, and Verilog HDL.",
+        "tags": "dld digital logic design kmap boolean verilog circuits exam",
+        "url": "https://example.com"
+    }
 ]
 
 if "file_catalog" not in st.session_state:
     st.session_state.file_catalog = DEFAULT_FILES.copy()
 
 if "messages" not in st.session_state:
-    st.session_state.messages = [{"role": "assistant", "content": "Neural router active. Tell me what document, study guide, or website you need, and I will route you directly to it."}]
+    st.session_state.messages = [
+        {
+            "role": "assistant",
+            "content": "Neural router active. Tell me what document, study guide, or website you need, and I will route you directly to it."
+        }
+    ]
 
 # ---------------------------------------------------------
 # 3. PAGES
@@ -149,35 +193,40 @@ def home_page():
     """, unsafe_allow_html=True)
 
     col1, col2, col3 = st.columns(3, gap="medium")
+
     with col1:
         with st.container(border=True):
             st.markdown('<div class="float-icon">🤖</div>', unsafe_allow_html=True)
             st.markdown("### AI File & Link Agent")
             st.write("Conversational semantic agent that understands natural questions and redirects you straight to exact files or platforms.")
-            if st.button("Launch File Agent →", type="primary", use_container_width=True):
+            if st.button("Launch File Agent →", type="primary", width="stretch"):
                 st.switch_page(agent_page_obj)
+
     with col2:
         with st.container(border=True):
             st.markdown('<div class="float-icon">🕸️</div>', unsafe_allow_html=True)
             st.markdown("### Web Data Extractor")
             st.write("Automated Python scraper module to extract structured links, headings, and datasets from any live URL.")
-            if st.button("Open Scraper Lab →", use_container_width=True):
+            if st.button("Open Scraper Lab →", width="stretch"):
                 st.switch_page(scraper_page_obj)
+
     with col3:
         with st.container(border=True):
             st.markdown('<div class="float-icon">📚</div>', unsafe_allow_html=True)
             st.markdown("### Knowledge Vault")
             st.write("Browse the complete directory of indexed PDFs, study blueprints, and verified endpoints in one place.")
-            if st.button("Explore Vault →", use_container_width=True):
+            if st.button("Explore Vault →", width="stretch"):
                 st.switch_page(vault_page_obj)
+
 
 def file_agent_page():
     top_col1, top_col2 = st.columns([1, 5])
     with top_col1:
-        if st.button("← Home", use_container_width=True):
+        if st.button("← Home", width="stretch"):
             st.switch_page(home_page_obj)
     with top_col2:
         st.markdown("### 🤖 AI File Finder & Redirect Agent")
+
     st.caption("Ask in plain English — the agent matches your intent and generates a direct redirect route.")
 
     def find_best_files(query, catalog, top_n=2):
@@ -185,7 +234,7 @@ def file_agent_page():
         vec = TfidfVectorizer(stop_words="english")
         matrix = vec.fit_transform(corpus + [query])
         scores = cosine_similarity(matrix[-1], matrix[:-1]).flatten()
-        ranked = scores.argsort()[::-1]
+                ranked = scores.argsort()[::-1]
         return [(catalog[idx], float(scores[idx])) for idx in ranked[:top_n] if scores[idx] > 0.08]
 
     def render_match(item, score):
@@ -198,20 +247,23 @@ def file_agent_page():
             st.link_button(f"↗ Redirect to {item['title']}", item["url"], type="primary", width="stretch")
 
     for msg in st.session_state.messages:
-            with st.chat_message(msg["role"], avatar="✦" if msg["role"] == "assistant" else "◉"):
-                st.markdown(msg["content"])
-                if "matches" in msg:
-                    for item, sc in msg["matches"]:
-                        render_match(item, sc)
-                        if prompt := st.chat_input("Ask me to find a file or redirect to a site (e.g., 'Open YouTube')..."):
-                            st.session_state.messages.append({"role": "user", "content": prompt})
-                            with st.chat_message("user", avatar="◉"):
-                                st.markdown(prompt)
-                            with st.chat_message("assistant", avatar="✦"):
+        with st.chat_message(msg["role"], avatar="✦" if msg["role"] == "assistant" else "◉"):
+            st.markdown(msg["content"])
+            if "matches" in msg:
+                for item, sc in msg["matches"]:
+                    render_match(item, sc)
+
+    if prompt := st.chat_input("Ask me to find a file or redirect to a site (e.g., 'Open YouTube')..."):
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        with st.chat_message("user", avatar="◉"):
+            st.markdown(prompt)
+
+        with st.chat_message("assistant", avatar="✦"):
             with st.status("Scanning semantic index...", expanded=False) as status:
                 time.sleep(0.3)
                 matches = find_best_files(prompt, st.session_state.file_catalog)
                 status.update(label="Route resolved" if matches else "No match found", state="complete")
+
             if matches:
                 reply = "Here is the exact resource matching your query:"
                 st.markdown(reply)
@@ -222,35 +274,37 @@ def file_agent_page():
                 reply = "I couldn't find a match for that yet. Try different keywords or check the Knowledge Vault."
                 st.markdown(reply)
                 st.session_state.messages.append({"role": "assistant", "content": reply})
-    def scraper_page():
-        if st.button("← Home"):
-            st.switch_page(home_page_obj)
-        st.markdown("### 🕸️ Automated Web Data Extractor")
-        st.info("Ready to connect your Python BeautifulSoup / Playwright automation script here.")
-    def vault_page():
-        if st.button("← Home"):
-            st.switch_page(home_page_obj)
-        st.markdown("### 📚 Indexed Knowledge Vault")
-        for item in st.session_state.file_catalog:
-            cat = item.get("category", "LINK")
-            with st.container(border=True):
-                st.caption(cat)
-                st.subheader(item["title"])
-                st.write(item["description"])
-                st.link_button(f"↗ Open {item['title']}", item["url"], use_container_width=True)
 
 
+def scraper_page():
+    if st.button("← Home"):
+        st.switch_page(home_page_obj)
+    st.markdown("### 🕸️ Automated Web Data Extractor")
+    st.info("Ready to connect your Python BeautifulSoup / Playwright automation script here.")
 
 
+def vault_page():
+    if st.button("← Home"):
+        st.switch_page(home_page_obj)
+    st.markdown("### 📚 Indexed Knowledge Vault")
+    for item in st.session_state.file_catalog:
+        cat = item.get("category", "LINK")
+        with st.container(border=True):
+            st.caption(cat)
+            st.subheader(item["title"])
+            st.write(item["description"])
+            st.link_button(f"↗ Open {item['title']}", item["url"], width="stretch")
+
+
+# ---------------------------------------------------------
+# 4. MULTI-PAGE ROUTER
+# ---------------------------------------------------------
 home_page_obj = st.Page(home_page, title="Home", icon="⚡", default=True)
 agent_page_obj = st.Page(file_agent_page, title="AI File Agent", icon="🤖")
 scraper_page_obj = st.Page(scraper_page, title="Web Scraper", icon="🕸️")
 vault_page_obj = st.Page(vault_page, title="Knowledge Vault", icon="📚")
+
 pg = st.navigation([home_page_obj, agent_page_obj, scraper_page_obj, vault_page_obj], position="hidden")
 pg.run()
 
-
-
-
-
-
+        
