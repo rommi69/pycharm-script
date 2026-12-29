@@ -234,7 +234,7 @@ def file_agent_page():
         vec = TfidfVectorizer(stop_words="english")
         matrix = vec.fit_transform(corpus + [query])
         scores = cosine_similarity(matrix[-1], matrix[:-1]).flatten()
-                ranked = scores.argsort()[::-1]
+        ranked = scores.argsort()[::-1]
         return [(catalog[idx], float(scores[idx])) for idx in ranked[:top_n] if scores[idx] > 0.08]
 
     def render_match(item, score):
